@@ -1,8 +1,8 @@
 window.addEventListener('load', function () {
     /* ---------------------- obtenemos variables globales ---------------------- */
     const form = document.querySelector('form');
-    const inputEmail = document.querySelector('#inputEmail');
-    const inputPassword = document.querySelector('#inputPassword');
+    const campoEmail = document.querySelector('#inputEmail');
+    const campoContrasenia = document.querySelector('#inputPassword');
     const url = 'https://unlpam-todo-api.vercel.app';
 
 
@@ -12,15 +12,15 @@ window.addEventListener('load', function () {
     form.addEventListener('submit', function (event) {
         event.preventDefault();
 
-        const email = normalizarEmail(inputEmail.value);
-        const password = inputPassword.value;
+        const email = normalizarEmail(campoEmail.value);
+        const contrasenia = campoContrasenia.value;
 
         const errores = [];
 
         if (!validarEmail(email)) {
             errores.push('El email no es válido.');
         }
-        if (!validarContrasenia(password)) {
+        if (!validarContrasenia(contrasenia)) {
             errores.push('La contraseña debe tener al menos 6 caracteres y no tener espacios.');
         }
 
@@ -34,7 +34,7 @@ window.addEventListener('load', function () {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ email: email, password: password })
+            body: JSON.stringify({ email: email, password: contrasenia })
         };
 
         realizarLogin(settings);
@@ -46,20 +46,20 @@ window.addEventListener('load', function () {
     /* -------------------------------------------------------------------------- */
     function realizarLogin(settings) {
         fetch(`${url}/users/login`, settings)
-            .then(function (response) {
-                if (response.status === 400) {
+            .then(function (respuesta) {
+                if (respuesta.status === 400) {
                     throw new Error('La contraseña es incorrecta.');
                 }
-                if (response.status === 404) {
+                if (respuesta.status === 404) {
                     throw new Error('El usuario no existe.');
                 }
-                if (!response.ok) {
+                if (!respuesta.ok) {
                     throw new Error('Error del servidor. Intentá de nuevo más tarde.');
                 }
-                return response.json();
+                return respuesta.json();
             })
-            .then(function (data) {
-                localStorage.setItem('jwt', data.jwt);
+            .then(function (datos) {
+                localStorage.setItem('jwt', datos.jwt);
                 location.replace('./mis-tareas.html');
             })
             .catch(function (error) {

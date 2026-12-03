@@ -25,10 +25,12 @@ window.addEventListener('load', function () {
   /* -------------------------------------------------------------------------- */
 
   btnCerrarSesion.addEventListener('click', function () {
-   
+    const confirmacion = confirm('¿Seguro desea cerrar sesión?');
 
-
-
+    if (confirmacion) {
+      localStorage.clear();
+      location.replace('./index.html');
+    }
   });
 
   /* -------------------------------------------------------------------------- */
@@ -36,10 +38,28 @@ window.addEventListener('load', function () {
   /* -------------------------------------------------------------------------- */
 
   function obtenerNombreUsuario() {
-   
+    const settings = {
+      method: 'GET',
+      headers: {
+        authorization: token
+      }
+    };
 
-
-
+    fetch(urlUsuario, settings)
+      .then(function (respuesta) {
+        if (!respuesta.ok) {
+          throw new Error('No se pudo validar tu sesión. Volvé a ingresar.');
+        }
+        return respuesta.json();
+      })
+      .then(function (usuario) {
+        document.querySelector('.user-info p').innerText = usuario.firstName;
+      })
+      .catch(function (error) {
+        alert(error.message);
+        localStorage.clear();
+        location.replace('./index.html');
+      });
   };
 
 

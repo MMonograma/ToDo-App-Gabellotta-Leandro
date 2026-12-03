@@ -13,8 +13,8 @@ function normalizarTexto(texto) {
 /* ---------------------------------- email --------------------------------- */
 // Valida que el email tenga el formato algo@algo.dominio
 function validarEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-    return regex.test(email);
+    const expresionRegular = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+    return expresionRegular.test(email);
 }
 
 // Quita los espacios y pasa todo a minúsculas.
