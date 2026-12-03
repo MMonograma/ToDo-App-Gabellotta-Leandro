@@ -68,11 +68,26 @@ window.addEventListener('load', function () {
   /* -------------------------------------------------------------------------- */
 
   function consultarTareas() {
-    
-    
+    const settings = {
+      method: 'GET',
+      headers: {
+        authorization: token
+      }
+    };
 
-
-
+    fetch(urlTareas, settings)
+      .then(function (respuesta) {
+        if (!respuesta.ok) {
+          throw new Error('No se pudieron obtener las tareas.');
+        }
+        return respuesta.json();
+      })
+      .then(function (tareas) {
+        renderizarTareas(tareas);
+      })
+      .catch(function (error) {
+        alert(error.message);
+      });
   };
 
 
@@ -81,11 +96,43 @@ window.addEventListener('load', function () {
   /* -------------------------------------------------------------------------- */
 
   formCrearTarea.addEventListener('submit', function (event) {
-    
+    event.preventDefault();
 
+    const campoNuevaTarea = document.querySelector('#nuevaTarea');
 
+    if (!validarTexto(campoNuevaTarea.value)) {
+      alert('La tarea debe tener al menos 3 caracteres.');
+      return;
+    }
 
+    const nuevaTarea = {
+      description: normalizarTexto(campoNuevaTarea.value),
+      completed: false
+    };
 
+    const settings = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: token
+      },
+      body: JSON.stringify(nuevaTarea)
+    };
+
+    fetch(urlTareas, settings)
+      .then(function (respuesta) {
+        if (!respuesta.ok) {
+          throw new Error('No se pudo crear la tarea.');
+        }
+        return respuesta.json();
+      })
+      .then(function () {
+        campoNuevaTarea.value = '';
+        consultarTareas();
+      })
+      .catch(function (error) {
+        alert(error.message);
+      });
   });
 
 
@@ -93,13 +140,49 @@ window.addEventListener('load', function () {
   /*                  FUNCIÓN 5 - Renderizar tareas en pantalla                 */
   /* -------------------------------------------------------------------------- */
   function renderizarTareas(listado) {
+    const listaPendientes = document.querySelector('.tareas-pendientes');
+    const listaTerminadas = document.querySelector('.tareas-terminadas');
+    const cantidadFinalizadas = document.querySelector('#cantidad-finalizadas');
 
+    listaPendientes.innerHTML = '';
+    listaTerminadas.innerHTML = '';
+    let contador = 0;
 
+    listado.forEach(function (tarea) {
+      if (tarea.completed) {
+        contador++;
+        listaTerminadas.innerHTML += `
+          <li class="tarea">
+            <div class="hecha">
+              <i class="fa-regular fa-circle-check"></i>
+            </div>
+            <div class="descripcion">
+              <p class="nombre">${tarea.description}</p>
+              <div class="cambios-estados">
+                <button class="change incompleta" id="${tarea.id}"><i class="fa-solid fa-rotate-left"></i></button>
+                <button class="borrar" id="${tarea.id}"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </div>
+          </li>
+        `;
+      } else {
+        const fecha = dayjs(tarea.createdAt).format('DD/MM/YYYY');
+        listaPendientes.innerHTML += `
+          <li class="tarea">
+            <button class="change" id="${tarea.id}"><i class="fa-regular fa-circle"></i></button>
+            <div class="descripcion">
+              <p class="nombre">${tarea.description}</p>
+              <p class="timestamp">${fecha}</p>
+            </div>
+          </li>
+        `;
+      }
+    });
 
+    cantidadFinalizadas.innerText = contador;
 
-
-
-
+    botonesCambioEstado();
+    botonBorrarTarea();
   };
 
   /* -------------------------------------------------------------------------- */
