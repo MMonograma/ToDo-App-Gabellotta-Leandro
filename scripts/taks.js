@@ -189,11 +189,33 @@ window.addEventListener('load', function () {
   /*                  FUNCIÓN 6 - Cambiar estado de tarea [PUT]                 */
   /* -------------------------------------------------------------------------- */
   function botonesCambioEstado() {
-    
-    
+    const botonesCambio = document.querySelectorAll('.change');
 
+    botonesCambio.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        const nuevoEstado = !boton.classList.contains('incompleta');
 
+        const settings = {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            authorization: token
+          },
+          body: JSON.stringify({ completed: nuevoEstado })
+        };
 
+        fetch(`${urlTareas}/${boton.id}`, settings)
+          .then(function (respuesta) {
+            if (!respuesta.ok) {
+              throw new Error('No se pudo cambiar el estado de la tarea.');
+            }
+            consultarTareas();
+          })
+          .catch(function (error) {
+            alert(error.message);
+          });
+      });
+    });
   }
 
 
@@ -201,11 +223,35 @@ window.addEventListener('load', function () {
   /*                     FUNCIÓN 7 - Eliminar tarea [DELETE]                    */
   /* -------------------------------------------------------------------------- */
   function botonBorrarTarea() {
-   
-    
+    const botonesBorrar = document.querySelectorAll('.borrar');
 
-    
+    botonesBorrar.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        const confirmacion = confirm('¿Seguro desea eliminar esta tarea?');
 
+        if (!confirmacion) {
+          return;
+        }
+
+        const settings = {
+          method: 'DELETE',
+          headers: {
+            authorization: token
+          }
+        };
+
+        fetch(`${urlTareas}/${boton.id}`, settings)
+          .then(function (respuesta) {
+            if (!respuesta.ok) {
+              throw new Error('No se pudo eliminar la tarea.');
+            }
+            consultarTareas();
+          })
+          .catch(function (error) {
+            alert(error.message);
+          });
+      });
+    });
   };
 
 });
