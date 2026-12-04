@@ -18,6 +18,7 @@ window.addEventListener('load', function () {
   const formCrearTarea = document.querySelector('.nueva-tarea');
 
   obtenerNombreUsuario();
+  renderizarSkeletons(5, '.tareas-pendientes');
   consultarTareas();
 
   /* -------------------------------------------------------------------------- */
@@ -77,6 +78,7 @@ window.addEventListener('load', function () {
 
     fetch(urlTareas, settings)
       .then(function (respuesta) {
+        removerSkeleton('.tareas-pendientes');
         if (!respuesta.ok) {
           throw new Error('No se pudieron obtener las tareas.');
         }

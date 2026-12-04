@@ -57,6 +57,7 @@ window.addEventListener('load', function () {
             body: JSON.stringify(datosUsuario)
         };
 
+        mostrarSpinner();
         realizarRegister(settings);
     });
 
@@ -81,6 +82,7 @@ window.addEventListener('load', function () {
                 location.replace('./mis-tareas.html');
             })
             .catch(function (error) {
+                ocultarSpinner();
                 alert(error.message);
             });
     };

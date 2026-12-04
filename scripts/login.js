@@ -37,6 +37,7 @@ window.addEventListener('load', function () {
             body: JSON.stringify({ email: email, password: contrasenia })
         };
 
+        mostrarSpinner();
         realizarLogin(settings);
     });
 
@@ -63,6 +64,7 @@ window.addEventListener('load', function () {
                 location.replace('./mis-tareas.html');
             })
             .catch(function (error) {
+                ocultarSpinner();
                 alert(error.message);
             });
     };
